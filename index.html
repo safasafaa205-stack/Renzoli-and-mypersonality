@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس أثير الموهبة | صفاء المصري</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700;900&display=swap');
+        
+        :root { --gold: #d4af37; --cyan: #00e676; --royal-blue: #154360; --glow: 0 0 15px rgba(0,230,118,0.7); }
+        
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Cairo', sans-serif; background: #000; }
+        #bg-canvas { position: fixed; inset: 0; z-index: 1; display: block; }
+
+        /* شعارات الواجهة */
+        .personal-logo-float { position: fixed; top: 30px; right: 30px; width: 80px; z-index: 1000; border-radius: 50%; border: 2px solid var(--gold); box-shadow: 0 0 20px rgba(212,175,55,0.5); transition: 0.3s; }
+        .ministry-logo-float { position: fixed; top: 30px; left: 30px; width: 90px; z-index: 1000; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+
+        .ui-container { position: relative; z-index: 10; width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 2000px; }
+        .card-3d { width: 90%; max-width: 650px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 2px solid rgba(255,255,255,0.1); border-radius: 40px; padding: 50px 40px; text-align: center; box-shadow: 0 50px 100px rgba(0,0,0,0.8); transform-style: preserve-3d; transition: transform 0.1s ease; color: white; }
+
+        h1 { font-family: 'Amiri'; color: #fff; font-size: 32px; margin: 0; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .author-tag { color: var(--gold); font-weight: 900; text-shadow: var(--glow); margin-bottom: 25px; }
+
+        .btn-neon { background: transparent; border: 2px solid var(--cyan); color: var(--cyan); padding: 12px 30px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; margin: 10px; }
+        .btn-neon:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px var(--cyan); }
+        
+        .btn-danger { border-color: #ff5252; color: #ff5252; font-size: 12px; margin-top: 20px; opacity: 0.6; }
+        .btn-danger:hover { background: #ff5252; color: #fff; opacity: 1; }
+
+        input { width: 85%; padding: 18px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; text-align: center; font-size: 1.2em; margin-bottom: 30px; }
+
+        /* --- تنسيق الطباعة --- */
+        #print-area { display: none; }
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body, html { background: white !important; overflow: visible; }
+            .ui-container, #bg-canvas, .personal-logo-float, .ministry-logo-float { display: none !important; }
+            #print-area { display: block !important; color: black; font-family: 'Cairo', sans-serif; }
+            .page { page-break-after: always; padding: 10mm; border: 1px solid #eee; margin-bottom: 10px; }
+            .header-print { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--royal-blue); padding-bottom: 10px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; }
+            th { background-color: #f2f2f2 !important; padding: 5px; border: 1px solid #ccc; text-align: right; }
+            td { border: 1px solid #ccc; padding: 4px; text-align: right; }
+            .section-title { background: var(--royal-blue) !important; color: white !important; padding: 8px; margin-top: 15px; font-size: 1.1em; -webkit-print-color-adjust: exact; }
+            .analysis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+            .analysis-item { border: 1px solid #ddd; padding: 8px; border-radius: 5px; background: #f9f9f9; text-align: center; font-size: 11px; }
+            .footer-sig { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+            .personal-logo-print { width: 50px; border-radius: 50%; border: 1px solid var(--gold); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<img src="https://i.ibb.co/jP1FBgyP/1924kalimat1-com.jpg" class="personal-logo-float">
+<img src="https://i.ibb.co/cK9m5VkP/Coat-of-arms-of-Jordan.png" class="ministry-logo-float">
+
+<div class="ui-container">
+    <div class="card-3d" id="main-card">
+        <div id="quiz-content">
+            <h1>لتعرف على ذاتك من الداخل..</h1>
+            <p class="author-tag">الأخصائية صفاء المصري | مدرسة الملك عبدالله الثاني للتميز</p>
+            <p style="color:#aaa; font-size: 14px; margin-bottom:30px;">مقياس رينزولي الشامل المطور (40 بنداً سيكومترياً)</p>
+            <input type="text" id="stuName" placeholder="أدخل اسم الطالب الرباعي...">
+            <br>
+            <button class="btn-neon" onclick="startJourney()">دخول الرحلة الاستكشافية</button>
+            <br>
+            <button class="btn-neon btn-danger" onclick="adminReset()">مسح السجل (للمعلم)</button>
+        </div>
+    </div>
+</div>
+
+<div id="print-area">
+    <div class="page">
+        <div class="header-print">
+            <div style="font-size: 11px;">المملكة الأردنية الهاشمية<br>وزارة التربية والتعليم<br>مدرسة الملك عبدالله الثاني للتميز</div>
+            <div style="text-align: center;">
+                <h2 style="margin:0; color:var(--royal-blue);">سجل تشخيص سمات الموهبة الرسمي</h2>
+                <small>بناءً على مقياس رينزولي (Renzulli Scales)</small>
+            </div>
+            <img src="https://i.ibb.co/cK9m5VkP/Coat-of-arms-of-Jordan.png" width="60">
+        </div>
+        <div style="background:#f0f0f0; padding:8px; margin-top:10px; border-right: 5px solid var(--gold);">
+            <strong>اسم الطالب:</strong> <span id="pName"></span> | <strong>التاريخ:</strong> <span id="pDate"></span>
+        </div>
+        <div class="section-title">أولاً: سجل استجابات المؤشرات السلوكية (1 - 22)</div>
+        <table>
+            <thead><tr><th width="5%">#</th><th>البند السلوكي</th><th width="10%">الدرجة</th></tr></thead>
+            <tbody id="pBody1"></tbody>
+        </table>
+    </div>
+
+    <div class="page">
+        <div class="section-title">تابع: سجل استجابات المؤشرات السلوكية (23 - 40)</div>
+        <table>
+            <thead><tr><th width="5%">#</th><th>البند السلوكي</th><th width="10%">الدرجة</th></tr></thead>
+            <tbody id="pBody2"></tbody>
+        </table>
+
+        <div class="section-title">ثانياً: التشخيص السيكومتري الدقيق (Analysis Profiling)</div>
+        <div class="analysis-grid" id="profileGrid"></div>
+
+        <div class="section-title">ثالثاً: النتيجة النهائية والتوصية الإثرائية المخصصة</div>
+        <div id="analysisResults" style="border:1px solid #ccc; padding:15px; background:#fbfbfb; line-height:1.6; font-size:13px;"></div>
+
+        <div class="footer-sig">
+            <div style="text-align:center;">ختم المدرسة<br>..........</div>
+            <div style="text-align:center;">توقيع الأخصائية المعدة:<br><strong>صفاء المصري</strong><br><img src="https://i.ibb.co/jP1FBgyP/1924kalimat1-com.jpg" class="personal-logo-print"></div>
+            <div style="text-align:center;">يعتمد المديرة:<br>..........</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [], warpSpeed = 1;
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.onresize = resize; resize();
+    class Star {
+        constructor() { this.reset(); }
+        reset() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.z = canvas.width; this.o = Math.random(); }
+        update() { this.z -= 4 * warpSpeed; if(this.z <= 0) this.reset(); }
+        draw() {
+            let sx = (this.x - canvas.width/2) * (canvas.width/this.z) + canvas.width/2;
+            let sy = (this.y - canvas.height/2) * (canvas.width/this.z) + canvas.height/2;
+            let r = (1 - this.z/canvas.width) * 5;
+            let alpha = (1 - this.z/canvas.width) * this.o;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2); ctx.fill();
+        }
+    }
+    for(let i=0; i<300; i++) stars.push(new Star());
+    function animLoop() { ctx.fillStyle = "rgba(0, 0, 0, 0.3)"; ctx.fillRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.update(); s.draw(); }); requestAnimationFrame(animLoop); }
+    animLoop();
+
+    const items = [
+        "يمتلك حصيلة لغوية غنية ومتقدمة جداً.", "يستوعب المبادئ العلمية بسرعة فائقة.", "يقرأ كتباً تفوق عمره الزمني بكثير.", "لديه ذاكرة قوية جداً في استرجاع الحقائق.", "يربط المعلومات المتباعدة بشكل منطقي.", "يحب تصنيف المعلومات وتنظيمها.",
+        "ينغمس في العمل لساعات دون ملل.", "يسعى للكمال والدقة المتناهية في أعماله.", "يفضل العمل مستقلاً ولا يطلب المساعدة.", "يصر على حل المشكلات الصعبة ولا ييأس.", "يتحمس للمهمات الذهنية الجديدة.", "يضع أهدافاً طموحة لنفسه.",
+        "يقدم حلولاً أصيلة وغير مألوفة.", "يتمتع بمرونة في تغيير وجهة نظره.", "لديه قدرة فائقة على التخيل والابتكار.", "يظهر حساً فكاهياً ذكياً ومفاجئاً.", "يحب التجريب والمخاطرة الفكرية.", "يبتكر أفكاراً جديدة من أفكار قديمة.",
+        "يتحمل المسؤولية ويقود الفريق بثقة.", "لديه قدرة إقناع قوية على أقرانه.", "يعبر عن رأيه بجرأة ووضوح تام.", "ينظم ويوجه طاقات المجموعة بذكاء.", "يتمتع بذكاء اجتماعي وقدرة على القيادة.", "يتكيف بسرعة مع المواقف الجديدة.",
+        "يمتلك تآزراً حركياً بصرياً دقيقاً.", "يستخدم الفنون للتعبير عن مشاعره.", "يبتكر أشكالاً فنية جديدة ومتميزة.", "ينقد الأعمال برؤية جمالية ناضجة.", "يهتم بالتفاصيل الدقيقة في الرسم.",
+        "يظهر حساسية عالية للإيقاع والتناغم.", "يميز الألحان والأنغام بسرعة.", "يستمتع بالعزف أو الغناء.", "يبتكر مقاطع موسيقية جديدة.",
+        "ينظم وقته بكفاءة عالية.", "يستشرف المستقبل ويخطط له.", "يحدد أولوياته بوضوح.", "يحلل المشكلات المعقدة لجزئيات.", "يتابع تنفيذ خططه بدقة.", "يتعلم من أخطائه ويعدل خططه."
+    ];
+
+    const categories = [
+        {name: "التعلم", range: [0, 5], rec: "برنامج 'العلماء الصغار' للبحث والاستقصاء الأكاديمي المتقدم."},
+        {name: "الدافعية", range: [6, 11], rec: "برنامج 'ريادة الأعمال' والمشاريع الذاتية طويلة المدى."},
+        {name: "الإبداع", range: [12, 17], rec: "برنامج 'مختبر الابتكار' لتطوير الحلول الإبداعية والاختراع."},
+        {name: "القيادة", range: [18, 23], rec: "برنامج 'القائد المؤثر' لتنمية مهارات الخطابة والتأثير المجتمعي."},
+        {name: "الفنون", range: [24, 32], rec: "برنامج 'الريشة الذهبية' أو 'أثير النغم' لتنمية التعبير الفني والجمالي."},
+        {name: "التخطيط", range: [33, 39], rec: "برنامج 'الإدارة الاستراتيجية' لتعزيز التفكير المنظومي وحل المشكلات المعقدة."}
+    ];
+
+    let current = 0, scores = [], studentNameVal = "";
+
+    function startJourney() {
+        studentNameVal = document.getElementById('stuName').value;
+        if(!studentNameVal) return alert("الرجاء إدخال الاسم الرباعي");
+        warpSpeed = 3; setTimeout(() => renderQuestion(), 500);
+    }
+
+    function renderQuestion() {
+        if(current >= items.length) { finishJourney(); return; }
+        warpSpeed = 1;
+        document.getElementById('quiz-content').innerHTML = `
+            <div>
+                <p style="color:var(--gold); font-weight:bold;">مؤشر رنزولي (${current+1}/40)</p>
+                <h2 style="font-size:20px; min-height:80px; margin:20px 0;">${items[current]}</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button class="btn-neon" onclick="saveResult(4)">تنطبق تماماً</button>
+                    <button class="btn-neon" style="--cyan:#81d4fa;" onclick="saveResult(3)">غالباً</button>
+                    <button class="btn-neon" style="--cyan:#ffb74d;" onclick="saveResult(2)">أحياناً</button>
+                    <button class="btn-neon" style="--cyan:#ef5350;" onclick="saveResult(1)">نادراً</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function saveResult(v) { scores.push(v); current++; warpSpeed = 5; setTimeout(renderQuestion, 200); }
+
+    function finishJourney() {
+        warpSpeed = 0.2;
+        const total = scores.reduce((a,b)=>a+b,0);
+        const p = Math.round((total/160)*100);
+        document.getElementById('pName').innerText = studentNameVal;
+        document.getElementById('pDate').innerText = new Date().toLocaleDateString('ar-JO');
+
+        let b1 = "", b2 = "";
+        scores.forEach((s, i) => {
+            let row = `<tr><td>${i+1}</td><td>${items[i]}</td><td>${s}</td></tr>`;
+            if(i < 22) b1 += row; else b2 += row;
+        });
+        document.getElementById('pBody1').innerHTML = b1;
+        document.getElementById('pBody2').innerHTML = b2;
+
+        let profileHtml = "", maxScore = -1, bestCategory = "";
+        categories.forEach(cat => {
+            let catSum = 0, count = 0;
+            for(let i=cat.range[0]; i<=cat.range[1]; i++) { catSum += scores[i]; count++; }
+            let avg = ((catSum/(count*4))*100).toFixed(0);
+            if(parseInt(avg) > maxScore) { maxScore = parseInt(avg); bestCategory = cat; }
+            profileHtml += `<div class="analysis-item"><strong>${cat.name}</strong><br>${avg}%</div>`;
+        });
+        document.getElementById('profileGrid').innerHTML = profileHtml;
+
+        document.getElementById('analysisResults').innerHTML = `
+            <strong>المؤشر العام للموهبة: ${p}%</strong> | <strong>التصنيف الفني:</strong> ${p>90?"موهبة فائقة":p>75?"موهبة واعدة مرتفعة":"تحتاج تنمية قدرات"}<br>
+            <strong>أبرز مجال قوة:</strong> ${bestCategory.name}<br>
+            <strong>التوصية الإثرائية المقترحة:</strong> ${bestCategory.rec}
+        `;
+
+        document.getElementById('quiz-content').innerHTML = `<h1>اكتمل التحليل بنجاح ✨</h1><p>الطالب: ${studentNameVal}</p><button class="btn-neon" onclick="window.print()">طباعة السجل الشامل</button><br><button class="btn-neon btn-danger" onclick="location.reload()">بدء اختبار جديد</button>`;
+    }
+
+    function adminReset() {
+        let pass = prompt("الرجاء إدخال الرقم السري للمعلم لمسح السجل:");
+        if(pass === "1234") { location.reload(); } else { alert("عذراً، الرقم السري غير صحيح."); }
+    }
+
+    const card = document.getElementById('main-card');
+    document.addEventListener('mousemove', (e) => {
+        let x = (window.innerWidth / 2 - e.pageX) / 25;
+        let y = (window.innerHeight / 2 - e.pageY) / 25;
+        if(card) card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+</script>
+</body>
+</html>
